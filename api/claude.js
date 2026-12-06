@@ -1,3 +1,4 @@
+import { AI_MODEL } from '../lib/ai-model.js';
 import { requireOwner } from '../lib/require-owner.js';
 
 export default async function handler(req, res) {
@@ -21,7 +22,7 @@ export default async function handler(req, res) {
         'x-api-key': (process.env.ANTHROPIC_API_KEY || process.env.VITE_ANTHROPIC_API_KEY),
         'anthropic-version': '2023-06-01',
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, model: AI_MODEL }),
     });
     const data = await response.json();
     return res.status(200).json(data);

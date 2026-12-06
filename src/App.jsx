@@ -1,3 +1,4 @@
+import { AI_MODEL } from '../lib/ai-model.js';
 import { useState, useEffect, useRef, useContext } from "react";
 import { supabase } from "./supabase";
 import { authFetch } from "./authFetch";
@@ -182,7 +183,7 @@ async function callClaude(system, userContent, imageBase64 = null) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "claude-sonnet-4-5", max_tokens: 4000,
+      model: AI_MODEL, max_tokens: 4000,
       system, messages: [{ role: "user", content }]
     })
   });
@@ -403,7 +404,7 @@ Passe die Nährwerte entsprechend an.`;
       const res = await authFetch('/api/claude', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 1000, system: sys, messages: [{ role: 'user', content: prompt }] })
+        body: JSON.stringify({ model: AI_MODEL, max_tokens: 1000, system: sys, messages: [{ role: 'user', content: prompt }] })
       });
       const data = await res.json();
       const text = data.content?.find(b => b.type === 'text')?.text || '';
@@ -1248,7 +1249,7 @@ Antworte auf Deutsch, direkt und konkret. Maximal 3-4 Sätze. Keine langen Liste
       const res = await authFetch("/api/claude", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: "claude-sonnet-4-5", max_tokens: 1000, system: sys, messages })
+        body: JSON.stringify({ model: AI_MODEL, max_tokens: 1000, system: sys, messages })
       });
       const data = await res.json();
       const raw = data.content?.find(b => b.type === "text")?.text || "";

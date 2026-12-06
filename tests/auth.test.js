@@ -76,3 +76,36 @@ test('unconfirmed and anonymous accounts are rejected', async () => {
     assert.equal(res.code, 403);
   }
 });
+
+test('AI proxies replace retired models from cached clients and preserve text, photos and tools', async () => {
+  const content = [
+    { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'test-image' } },
+    { type: 'text', text: '200 g Joghurt' },
+  ];
+  const body = {
+    model: 'claude-sonnet-4-5', max_tokens: 4000, system: 'Return nutrition JSON.',
+    messages: [{ role: 'user', content }],
+    tools: [{ name: 'extract_ingredients', input_schema: { type: 'object', properties: {} } }],
+    tool_choice: { type: 'tool', name: 'extract_ingredients' },
+  };
+  for (const handler of [claude, analyze]) {
+    for (const input of [body, JSON.stringify(body)]) {
+      let providerCalls = 0;
+      globalThis.fetch = async (url, options) => {
+        if (url.endsWith('/auth/v1/user')) return Response.json(user);
+        if (url.includes('/rest/v1/app_owner?')) return Response.json([{ user_id: user.id }]);
+        assert.equal(url, 'https://api.anthropic.com/v1/messages');
+        const sent = JSON.parse(options.body);
+        assert.equal(sent.model, 'claude-sonnet-4-6');
+        assert.deepEqual(sent, { ...body, model: 'claude-sonnet-4-6' });
+        providerCalls++;
+        return Response.json({ content: [{ type: 'text', text: '{"calories":120}' }] });
+      };
+      const res = response();
+      await handler({ ...req, method: 'POST', body: input }, res);
+      assert.equal(providerCalls, 1);
+      assert.equal(res.code, 200);
+      assert.equal(res.body.content[0].text, '{"calories":120}');
+    }
+  }
+});
